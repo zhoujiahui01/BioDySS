@@ -84,7 +84,7 @@ Then, generate both structural and sequence embeddings:
 
 ```bash
 python scripts/prepare_ensemble_embeddings.py \
---substrate-selection "resn NAD" \
+--substrate-selection "resn MOL" \
 --key-residues "A:142,A:155" \
 --spatial-size 32 \
 --pooling mean \
