@@ -26,8 +26,8 @@ Run the command below to extract the active site from the PDB ensemble and gener
 ```bash
 python scripts/prepare_ensemble_embeddings.py \
   --structures-dir example/ensemble_complex_pdb \
-  --substrate-selection "resn NAD" \
-  --key-residues "A:45,A:88" \
+  --substrate-selection "resn MOL" \
+  --key-residues "A:142,A:155" \
   --radius 10 \
   --spatial-size 32 \
   --pooling mean \
