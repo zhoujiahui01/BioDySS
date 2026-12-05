@@ -35,19 +35,12 @@ python scripts/prepare_ensemble_embeddings.py \
 ```
 If you only want to generate 3D embeddings, please include `--skip-1d`.
 
-Outputs are located at:
-
-```text
-data/activesite/<variant>/                            # Pocket structure for each conformation
-outputs/3D_embeddings/<variant>_activesite_voxel.npy  # Merged 3D embedding
-outputs/1D_embeddings/                                # If sequences.csv is provided
-```
 
 ## Training Workflow
 
 ### 1. Preparing the Ensemble Structures
 
-In this case study, the ensemble structures are generated from Amber molecular dynamics (MD) trajectories. The `cpptraj` tool is used to export these as multi-model PDB files—suitable for visualization—which are then stored in the `data/structures/` directory. Each PDB file represents a specific protein variant to be modeled and may contain multiple conformations.
+The ensemble structures are generated from Amber molecular dynamics (MD) trajectories. The `cpptraj` tool is used to export these as multi-model PDB files—suitable for visualization—which are then stored in the `data/structures/` directory. Each PDB file represents a specific protein variant to be modeled and may contain multiple conformations.
 
 BioStrucTag-2 is not restricted to any specific source for these ensembles; they can also be derived from other MD software, alternative conformational sampling methods, or structural prediction models.
 
@@ -67,20 +60,20 @@ python scripts/active_site_extract.py \
 
 The `--substrate-selection` argument accepts a PyMOL selection expression;
 
-The `--key-residues` argument takes a comma-separated list of residue identifiers—for example, `A:142,A:155` refers to residues 142 and 155 on chain A. If no chain is specified, the tool will match the corresponding residue numbers across all chains; 
+The `--key-residues` argument takes a comma-separated list of residue identifiers;
 
 The `--radius 10` parameter retains all protein residues located within 10 Å of the substrate or the key residues, while ensuring that the substrate and the key residues themselves are always included.
 
 
 ### 3. Generating 1D and 3D Embeddings
 
-First, generate sequences based on the mutation table:
+Generate sequences based on the mutation table:
 
 ```bash
 python scripts/genesequences_from_csv.py --input mutations.csv --fasta wildtype.fasta --output sequences.csv
 ```
 
-Then, generate both structural and sequence embeddings:
+Generate both structural and sequence embeddings:
 
 ```bash
 python scripts/prepare_ensemble_embeddings.py \
@@ -91,9 +84,7 @@ python scripts/prepare_ensemble_embeddings.py \
 --save-frame-embeddings
 ```
 
-Common options:
-
-- `--spatial-size 32`: Crops or zero-pads each frame (voxel grid) to a size of `32 × 32 × 32`, ensuring all samples are compatible with the same training framework. The same value must be used for both training and subsequent predictions.
+- `--spatial-size 32`: Crops or zero-pads each frame (voxel grid) to a size of `32 × 32 × 32`.
 - `--pooling mean`: Computes the element-wise mean across all conformations for a given sample, resulting in a fixed-size 3D embedding. Alternatively, `max` can be used to take the element-wise maximum.
 - `--save-frame-embeddings`: Saves the individual, unaggregated frame-level tensors for inspection; only the aggregated `.npy` files are used for training.
 
@@ -104,7 +95,7 @@ Common options:
 python scripts/training.py --label <LABEL_COLUMN>
 ```
 
-Replace `<LABEL_COLUMN>` with the name of the target property column from `data/mutations.csv`. The model files will be saved to the `models/` directory.
+Replace `<LABEL_COLUMN>` with the name of the target property column from `data/mutations.csv`.
 
 
 ## Directory Structure
