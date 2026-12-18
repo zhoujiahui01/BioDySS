@@ -27,19 +27,19 @@ This package is tested with Python 3.10.16 and CUDA 12.8 on Ubuntu 22.04.
 
 Use the pre-prepared ensemble PDB file `example/mutant_E144F.pdb`, where the PDB file corresponds to a specific variant. The filenames should follow the format `mutant_{mutation name}.pdb` to match the mutation name.
 
-Run the command below to extract the active site from the PDB ensemble and generate fixed-size 3D embeddings. If an `example/mutant_E144F.csv` file is also provided, the script will additionally generate 1D ESM embeddings.
+Run the command below to extract the active site from the PDB ensemble and generate 3D embeddings.
 
 ```bash
 python scripts/prepare_ensemble_embeddings.py \
   --structures-dir example/ensemble_complex_pdb \
-  --substrate-selection "resn MOL" \
-  --key-residues "A:142,A:155" \
+  --substrate-selection "resn NAD" \
+  --key-residues "A:45,A:88" \
   --radius 10 \
   --spatial-size 32 \
   --pooling mean \
+  --structure-encoder se3 \
   --save-frame-embeddings
 ```
-If you only want to generate 3D embeddings, please include `--skip-1d`.
 
 
 ## Training Workflow
@@ -59,9 +59,9 @@ Define the active site using a PyMOL selection expression for the substrate and 
 
 ```bash
 python scripts/active_site_extract.py \
---substrate-selection "resn MOL" \
---key-residues "A:142,A:155" \
---radius 10
+  --substrate-selection "resn MOL" \
+  --key-residues "A:142,A:155" \
+  --radius 10
 ```
 
 The `--substrate-selection` argument accepts a PyMOL selection expression;
@@ -83,11 +83,11 @@ Generate both structural and sequence embeddings:
 
 ```bash
 python scripts/prepare_ensemble_embeddings.py \
---substrate-selection "resn MOL" \
---key-residues "A:142,A:155" \
---spatial-size 32 \
---pooling mean \
---save-frame-embeddings
+  --substrate-selection "resn MOL" \
+  --key-residues "A:142,A:155" \
+  --spatial-size 32 \
+  --pooling mean \
+  --save-frame-embeddings
 ```
 
 - `--spatial-size 32`: Crops or zero-pads each frame (voxel grid) to a size of `32 × 32 × 32`.
@@ -98,7 +98,11 @@ python scripts/prepare_ensemble_embeddings.py \
 ### 4. Training
 
 ```bash
-python scripts/training.py --label <LABEL_COLUMN>
+python scripts/training.py \
+  --label <LABEL_COLUMN> \
+  --structure-encoder se3 \
+  --ensemble-pooling attention \
+  --fusion cross-attention
 ```
 
 Replace `<LABEL_COLUMN>` with the name of the target property column from `data/mutations.csv`.
