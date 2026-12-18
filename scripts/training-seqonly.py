@@ -27,7 +27,7 @@ def load_sequence_only_data(DATA, OUTPUTS, label):
 
     for _,row in df.iterrows():
 
-        mut = row["Mutations"].replace("/","_")
+        mut = str(row["Items"]).replace("/", "_")
         seq_key = mut
 
         if seq_key not in seq_feats:
