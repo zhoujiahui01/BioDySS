@@ -32,12 +32,9 @@ Run the command below to generate 3D embeddings.
 ```bash
 python scripts/prepare_ensemble_embeddings.py \
   --substrate-selection "resn MOL" \
-  --radius 10
 ```
 
 `--substrate-selection`: PyMOL selection expression. 
-
-`--radius 10` keeps all full protein residues within 10 Å of the substrate.
 
 3D embeddings `*_se3.npz` saves fixed-size inputs for the SE(3) graph network. The dimensions are controlled by `--max-frames` and `--max-atoms`, respectively. Zero-padding and masking are applied where the actual size is smaller to ensure consistent input shapes across all samples for the SE(3) model.
 
