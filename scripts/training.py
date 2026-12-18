@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 
 import argparse
+import subprocess
+import sys
 import numpy as np
 import pandas as pd
 import torch
@@ -243,8 +245,22 @@ def main():
     parser = argparse.ArgumentParser()
 
     parser.add_argument("--label",required=True)
+    parser.add_argument("--structure-encoder", choices=("voxel", "se3"), default="voxel",
+                        help="voxel keeps the original CNN/RF workflow; se3 runs end-to-end graph training.")
+    parser.add_argument("--ensemble-pooling", choices=("attention", "mean", "max"), default="attention",
+                        help="Used only with --structure-encoder se3.")
+    parser.add_argument("--fusion", choices=("cross-attention", "concat"), default="cross-attention",
+                        help="Used only with --structure-encoder se3.")
+    parser.add_argument("--epochs", type=int, default=100, help="Used only with --structure-encoder se3.")
 
     args = parser.parse_args()
+
+    if args.structure_encoder == "se3":
+        script = Path(__file__).with_name("training_se3_ensemble.py")
+        subprocess.run([sys.executable, script, "--label", args.label,
+                        "--ensemble-pooling", args.ensemble_pooling,
+                        "--fusion", args.fusion, "--epochs", str(args.epochs)], check=True)
+        return
 
     ROOT = Path(__file__).resolve().parents[1]
 
