@@ -85,8 +85,8 @@ def load_structure_only_data(DATA, OUTPUTS, label):
 
     for _,row in df.iterrows():
 
-        mut = row["Mutations"].replace("/","_")
-        voxel_key = f"mutant_{mut}_activesite_voxel"
+        mut = str(row["Items"]).replace("/", "_")
+        voxel_key = f"{mut}_activesite_voxel"
 
         if voxel_key not in voxel_feats:
             missing.append(mut)
