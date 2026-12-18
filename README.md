@@ -1,6 +1,6 @@
 # BioStrucTag-2
 
-BioStrucTag-2 extends BioStrucTag input from single structural snapshots to **conformational ensembles**.
+BioStrucTag-2 extends BioStrucTag beyond single structural snapshots by incorporating **conformational ensembles** derived from molecular dynamics (MD) simulations, enabling the identification of key dynamic structural features associated with enzyme enantioselectivity and substrate recognition.
 
 
 BioStrucTag-2 is developed by QUB HuangGroup: https://www.huanggroup.co.uk/
