@@ -25,21 +25,21 @@ This package is tested with Python 3.10.16 and CUDA 12.8 on Ubuntu 22.04.
 
 ## Quick start
 
-Use the pre-prepared ensemble PDB file `example/mutant_E144F.pdb`, where the PDB file corresponds to a specific variant. The filenames should follow the format `mutant_{mutation name}.pdb` to match the mutation name.
+Use the pre-prepared `example/example.csv` and ensemble PDB file `example/1ZK4-100-frames.pdb`. The PDB filenames should match the Items column.
 
-Run the command below to extract the active site from the PDB ensemble and generate 3D embeddings.
+Run the command below to generate 3D embeddings.
 
 ```bash
 python scripts/prepare_ensemble_embeddings.py \
-  --structures-dir example/ensemble_complex_pdb \
-  --substrate-selection "resn NAD" \
-  --key-residues "A:45,A:88" \
-  --radius 10 \
-  --spatial-size 32 \
-  --pooling mean \
-  --structure-encoder se3 \
-  --save-frame-embeddings
+  --substrate-selection "resn MOL" \
+  --radius 10
 ```
+
+`--substrate-selection`: PyMOL selection expression. 
+
+`--radius 10` keeps all full protein residues within 10 Å of the substrate.
+
+3D embeddings `*_se3.npz` saves fixed-size inputs for the SE(3) graph network. The dimensions are controlled by `--max-frames` and `--max-atoms`, respectively. Zero-padding and masking are applied where the actual size is smaller to ensure consistent input shapes across all samples for the SE(3) model.
 
 
 ## Training Workflow
