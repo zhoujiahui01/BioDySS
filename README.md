@@ -2,6 +2,12 @@
 
 BioStrucTag-2 extends BioStrucTag input from single structural snapshots to **conformational ensembles**.
 
+
+BioStrucTag-2 is developed by QUB HuangGroup: https://www.huanggroup.co.uk/
+
+Find more AI tools in our enzyme design platform (LEAD-Zyme): https://www.greencatalysis.co.uk/lead-zyme
+
+
 ## Dependencies
 
 This package is tested with Python 3.10.16 and CUDA 12.8 on Ubuntu 22.04.
@@ -117,4 +123,10 @@ BioStrucTag-2/
 ├─ models/
 └─ scripts/
 └─ prepare_ensemble_embeddings.py
+```
+
+
+Reference:
+```text
+Lu, Z, Zhou, J, Han, T, Zhang, Z, Xu, W*, Cen, Y*, Jiang, C, Zhang, J, Guo, X, Cao, C, Huang, M* & Wu, Q*, Precisely accessing all possible stereoisomers of chiral alcohols with multiple 1stereocenters enabled by machine learning-empowered protein engineering, manuscript under review.
 ```
