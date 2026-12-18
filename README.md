@@ -43,66 +43,70 @@ python scripts/prepare_ensemble_embeddings.py \
 
 ### 1. Preparing the Ensemble Structures
 
-The ensemble structures are generated from Amber molecular dynamics (MD) trajectories. The `cpptraj` tool is used to export these as multi-model PDB files—suitable for visualization—which are then stored in the `data/structures/` directory. Each PDB file represents a specific protein variant to be modeled and may contain multiple conformations.
+Prepare `data/mutations.csv` with an `Items` column and one or more target label columns. Place the wild-type amino-acid sequence in `data/wildtype.fasta`.
 
-BioStrucTag-2 is not restricted to any specific source for these ensembles; they can also be derived from other MD software, alternative conformational sampling methods, or structural prediction models.
+Ensemble structures can be generated from Amber molecular-dynamics trajectories. In the reference workflow, `cpptraj` exports each trajectory as a multi-model PDB file, which is placed in `data/structures/`. Each PDB stem must match the corresponding value in the `Items` column.
 
-Additionally, prepare a `data/mutations.csv` file containing a `Mutations` column and the target label column(s) for prediction, and place the wild-type sequence in `data/wildtype.fasta`.
-
-
-### 2. Extracting Active Sites for an Ensemble
-
-Define the active site using a PyMOL selection expression for the substrate and key catalytic residues. For example:
-
-```bash
-python scripts/active_site_extract.py \
-  --substrate-selection "resn MOL" \
-  --key-residues "A:142,A:155" \
-  --radius 10
-```
-
-The `--substrate-selection` argument accepts a PyMOL selection expression;
-
-The `--key-residues` argument takes a comma-separated list of residue identifiers;
-
-The `--radius 10` parameter retains all protein residues located within 10 Å of the substrate or the key residues, while ensuring that the substrate and the key residues themselves are always included.
+BioStrucTag-2 is not restricted to Amber. Ensembles from other MD packages, alternative conformational-sampling methods, or structural prediction methods can be used, provided that every PDB contains the substrate required for active-site selection.
 
 
-### 3. Generating 1D and 3D Embeddings
+### 2. Generating 1D Embeddings
 
-Generate sequences based on the mutation table:
+Generate sequences (Optional):
 
 ```bash
-python scripts/genesequences_from_csv.py --input mutations.csv --fasta wildtype.fasta --output sequences.csv
+python scripts/genesequences_from_csv.py \
+  --input data/mutations.csv \
+  --fasta data/wildtype.fasta \
+  --output sequences.csv
 ```
 
-Generate both structural and sequence embeddings:
+Then generate frozen ESM-2 embeddings:
+
+```bash
+python scripts/generate_1Dembeddings.py
+```
+
+One embedding per item is saved under `outputs/1D_embeddings/`.
+
+
+### 3. Generating 3D Embeddings
+
+Create SE3 structural inputs for the PDB files in `data/structures/` :
 
 ```bash
 python scripts/prepare_ensemble_embeddings.py \
+  --input-csv data/mutations.csv \
+  --structures-dir data/structures \
   --substrate-selection "resn MOL" \
-  --key-residues "A:142,A:155" \
-  --spatial-size 32 \
-  --pooling mean \
-  --save-frame-embeddings
+  --radius 10
 ```
 
-- `--spatial-size 32`: Crops or zero-pads each frame (voxel grid) to a size of `32 × 32 × 32`.
-- `--pooling mean`: Computes the element-wise mean across all conformations for a given sample, resulting in a fixed-size 3D embedding. Alternatively, `max` can be used to take the element-wise maximum.
-- `--save-frame-embeddings`: Saves the individual, unaggregated frame-level tensors for inspection; only the aggregated `.npy` files are used for training.
+Alternatively, you can choose the voxel representation:
 
+```bash
+python scripts/prepare_ensemble_embeddings.py \
+  --input-csv data/mutations.csv \
+  --structures-dir data/structures \
+  --substrate-selection "resn MOL" \
+  --radius 10 \
+  --structure-encoder voxel \
+  --spatial-size 32 \
+  --pooling mean
+```
 
 ### 4. Training
+
+`training.py` uses the SE3 ensemble model by default. It reads the matching 1D ESM embedding and `<item>_se3.npz` structural input for each row in `data/mutations.csv`.
 
 ```bash
 python scripts/training.py \
   --label <LABEL_COLUMN> \
-  --structure-encoder se3 \
   --ensemble-pooling attention \
   --fusion cross-attention
 ```
 
-Replace `<LABEL_COLUMN>` with the name of the target property column from `data/mutations.csv`.
+Replace `<LABEL_COLUMN>` with the name of the target property column in `data/mutations.csv`. 
 
 
 ## Directory Structure
@@ -110,24 +114,22 @@ Replace `<LABEL_COLUMN>` with the name of the target property column from `data/
 ```text
 BioStrucTag-2/
 ├─ data/
-│  ├─ structures/                  # PDB files of complex ensembles for training
-│  ├─ activesite/<variant>/         # Active sites extracted for each conformation
+│  ├─ structures/
+│  ├─ activesite/
 │  ├─ mutations.csv
 │  └─ wildtype.fasta
-├─ example/
-│  └─ ensemble_complex_pdb/         # Location for ensemble PDB files (for quick start)
 ├─ outputs/
 │  ├─ sequences.csv
 │  ├─ 1D_embeddings/
 │  └─ 3D_embeddings/
-│     └─ ensemble_manifest.json
 ├─ models/
+├─ example/
 └─ scripts/
-└─ prepare_ensemble_embeddings.py
 ```
 
 
 Reference:
+
 ```text
 Lu, Z, Zhou, J, Han, T, Zhang, Z, Xu, W*, Cen, Y*, Jiang, C, Zhang, J, Guo, X, Cao, C, Huang, M* & Wu, Q*, Precisely accessing all possible stereoisomers of chiral alcohols with multiple 1stereocenters enabled by machine learning-empowered protein engineering, manuscript under review.
 ```
