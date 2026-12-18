@@ -98,11 +98,11 @@ def load_data(DATA, OUTPUTS, label):
 
     for _,row in df.iterrows():
 
-        mut = row["Mutations"].replace("/","_")
+        mut = str(row["Items"]).replace("/", "_")
 
         seq_key = mut
 
-        voxel_key = f"mutant_{mut}_activesite_voxel"
+        voxel_key = f"{mut}_activesite_voxel"
 
         if seq_key not in seq_feats or voxel_key not in voxel_feats:
 
@@ -245,7 +245,7 @@ def main():
     parser = argparse.ArgumentParser()
 
     parser.add_argument("--label",required=True)
-    parser.add_argument("--structure-encoder", choices=("voxel", "se3"), default="voxel",
+    parser.add_argument("--structure-encoder", choices=("voxel", "se3"), default="se3",
                         help="voxel keeps the original CNN/RF workflow; se3 runs end-to-end graph training.")
     parser.add_argument("--ensemble-pooling", choices=("attention", "mean", "max"), default="attention",
                         help="Used only with --structure-encoder se3.")
