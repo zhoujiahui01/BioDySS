@@ -1,12 +1,16 @@
 # BioStrucTag-2
 
-BioStrucTag-2 extends BioStrucTag beyond single structural snapshots by incorporating **conformational ensembles** derived from molecular dynamics (MD) simulations, enabling the identification of key dynamic structural features associated with enzyme enantioselectivity and substrate recognition.
+BioStrucTag-2 extends [BioStrucTag](https://github.com/zhoujiahui01/BioStrucTag) beyond single structural snapshots by incorporating **conformational ensembles** derived from molecular dynamics (MD) simulations, enabling the identification of key dynamic structural features associated with enzyme enantioselectivity and substrate recognition.
+
+<div align=center>
+<img width="500" height="460" alt="image" src="https://github.com/user-attachments/assets/afccaf9a-b266-4b53-af55-56e9bacb7193" />
 
 
-BioStrucTag-2 is developed by QUB HuangGroup: https://www.huanggroup.co.uk/
+**BioStrucTag-2 is developed by QUB HuangGroup:**  https://www.huanggroup.co.uk/
 
-Find more AI tools in our enzyme design platform (LEAD-Zyme): https://www.greencatalysis.co.uk/lead-zyme
+**Find more AI tools in our enzyme design platform:** https://www.greencatalysis.co.uk/lead-zyme
 
+</div>
 
 ## Dependencies
 
