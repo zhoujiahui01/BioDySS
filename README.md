@@ -25,7 +25,7 @@ This package is tested with Python 3.10.16 and CUDA 12.8 on Ubuntu 22.04.
 
 ## Quick start
 
-Use the pre-prepared `example/example.csv` and ensemble PDB file `example/1ZK4-100-frames.pdb`. The PDB filenames should match the Items column.
+Use the pre-prepared `example/example.csv` and unzip the ensemble PDB file `example/1ZK4-100-frames.pdb`. The PDB filenames should match the Items column.
 
 Run the command below to generate 3D embeddings.
 
