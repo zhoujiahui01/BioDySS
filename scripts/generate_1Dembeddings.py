@@ -17,7 +17,7 @@ def main():
     parser.add_argument(
         "--input",
         default="sequences.csv",
-        help="CSV file under outputs/ containing Sequences and Mutations"
+        help="CSV file under outputs/ containing Sequences and Items"
     )
     parser.add_argument(
         "--outdir",
@@ -38,19 +38,19 @@ def main():
 
     df = pd.read_csv(input_csv)
 
-    if "Sequences" not in df.columns or "Mutations" not in df.columns:
-        raise ValueError("CSV must contain 'Sequences' and 'Mutations' columns")
+    if "Sequences" not in df.columns or "Items" not in df.columns:
+        raise ValueError("CSV must contain 'Sequences' and 'Items' columns")
 
     # Normalize mutation names for filenames
-    df["Mutations"] = (
-        df["Mutations"]
+    df["Items"] = (
+        df["Items"]
         .fillna("WT")
         .str.replace("/", "_", regex=False)
     )
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
 
-    model_name = "facebook/esm2_t12_35M_UR50D"
+    model_name = "facebook/esm2_t33_650M_UR50D"
     model = EsmModel.from_pretrained(
         model_name,
         cache_dir=cache_dir,
@@ -64,7 +64,7 @@ def main():
     )
 
     for _, row in tqdm(df.iterrows(), total=len(df), desc="ESM encoding", ncols=80):
-        mutation = row["Mutations"]
+        mutation = row["Items"]
         sequence = row["Sequences"]
 
         out_file = outdir / f"{mutation}.pt"
