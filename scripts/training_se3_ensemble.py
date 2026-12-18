@@ -1,10 +1,4 @@
 #!/usr/bin/env python3
-"""End-to-end SE(3)-equivariant ensemble training for BioStrucTag-2.
-
-This optional path reads the per-model active-site PDBs directly.  It keeps
-per-conformer graphs until attention pooling, unlike the voxel workflow which
-stores an already pooled tensor.
-"""
 
 import argparse
 from pathlib import Path
@@ -21,17 +15,17 @@ ELEMENTS = {"H": 1, "C": 2, "N": 3, "O": 4, "S": 5, "P": 6, "F": 7,
             "CL": 8, "BR": 9, "I": 10, "MG": 11, "ZN": 12, "FE": 13}
 
 
-def read_pdb_graph(path):
-    positions, elements = [], []
-    for line in path.read_text(errors="replace").splitlines():
-        if line.startswith(("ATOM  ", "HETATM")):
-            element = line[76:78].strip().upper() or line[12:16].strip()[0].upper()
-            if element != "H":  # hydrogen-free graphs reduce cost and are standard for protein GNNs
-                positions.append([float(line[30:38]), float(line[38:46]), float(line[46:54])])
-                elements.append(ELEMENTS.get(element, 0))
-    if not positions:
-        raise ValueError(f"No heavy atoms found in {path}")
-    return torch.tensor(positions, dtype=torch.float32), torch.tensor(elements, dtype=torch.long)
+def read_se3_ensemble(path):
+    archive = np.load(path)
+    frames = []
+    for positions, atom_types, mask in zip(archive["positions"], archive["atom_types"], archive["atom_mask"]):
+        if not mask.any():
+            continue
+        frames.append((torch.tensor(positions[mask], dtype=torch.float32),
+                       torch.tensor(atom_types[mask], dtype=torch.long)))
+    if not frames:
+        raise ValueError(f"No valid conformers in {path}")
+    return frames
 
 
 class SE3FrameEncoder(nn.Module):
@@ -97,19 +91,17 @@ class EnsembleRegressor(nn.Module):
 
 def load_examples(root, label):
     table = pd.read_csv(root / "data" / "mutations.csv")
-    seq_dir, active_dir = root / "outputs" / "1D_embeddings", root / "data" / "activesite"
+    seq_dir, struct_dir = root / "outputs" / "1D_embeddings", root / "outputs" / "3D_embeddings"
     examples = []
     for _, row in table.iterrows():
-        mutation = str(row["Mutations"]).replace("/", "_")
-        seq_file = seq_dir / f"{mutation}.pt"
-        candidates = [active_dir / f"mutant_{mutation}", active_dir / mutation]
-        frame_dir = next((p for p in candidates if p.is_dir()), None)
-        if not seq_file.exists() or frame_dir is None:
-            print(f"[WARNING] Skipping {mutation}: missing sequence embedding or active-site frames")
+        item = str(row["Items"]).replace("/", "_")
+        seq_file = seq_dir / f"{item}.pt"
+        struct_file = struct_dir / f"{item}_se3.npz"
+        if not seq_file.exists() or not struct_file.exists():
+            print(f"[WARNING] Skipping {item}: missing 1D embedding or SE3 structural input")
             continue
-        frames = [read_pdb_graph(path) for path in sorted(frame_dir.glob("*.pdb"))]
-        if frames:
-            examples.append((torch.load(seq_file, map_location="cpu")["embedding"].float(), frames, float(row[label]), mutation))
+        frames = read_se3_ensemble(struct_file)
+        examples.append((torch.load(seq_file, map_location="cpu")["embedding"].float(), frames, float(row[label]), item))
     if not examples:
         raise RuntimeError("No matched examples found.")
     return examples
