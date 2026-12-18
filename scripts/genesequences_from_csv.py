@@ -36,15 +36,15 @@ def process_mutations(input_csv, wt_sequence, output_csv):
 
     with open(input_csv, 'r', encoding='utf-8-sig') as f:
         reader = csv.DictReader(f)
-        if 'Mutations' not in reader.fieldnames:
-            raise MutationError("Missing 'Mutations' column")
+        if 'Items' not in reader.fieldnames:
+            raise MutationError("Missing 'Items' column")
 
         for i, row in enumerate(reader, 1):
-            muts = row['Mutations'].strip().upper()
+            muts = row['Items'].strip().upper()
             try:
                 if muts == "WT":
                     processed.append({
-                        "Mutations": "WT",
+                        "Items": "WT",
                         "Sequences": wt_sequence,
                         "Status": "Wildtype"
                     })
@@ -63,7 +63,7 @@ def process_mutations(input_csv, wt_sequence, output_csv):
                     applied.append(m)
 
                 processed.append({
-                    "Mutations": "/".join(applied),
+                    "Items": "/".join(applied),
                     "Sequences": seq,
                     "Status": "Success"
                 })
@@ -72,14 +72,14 @@ def process_mutations(input_csv, wt_sequence, output_csv):
             except Exception as e:
                 errors += 1
                 processed.append({
-                    "Mutations": muts,
+                    "Items": muts,
                     "Sequences": "INVALID",
                     "Status": str(e)
                 })
                 print(f"[Row {i}] {e}", file=sys.stderr)
 
     with open(output_csv, 'w', newline='') as f:
-        writer = csv.DictWriter(f, fieldnames=["Mutations", "Sequences", "Status"])
+        writer = csv.DictWriter(f, fieldnames=["Items", "Sequences", "Status"])
         writer.writeheader()
         writer.writerows(processed)
 
@@ -89,7 +89,6 @@ def process_mutations(input_csv, wt_sequence, output_csv):
 
 def main():
     ROOT = Path(__file__).resolve().parents[1]
-    DATA = ROOT / "data"
     OUTPUTS = ROOT / "outputs"
     OUTPUTS.mkdir(exist_ok=True)
 
@@ -99,8 +98,8 @@ def main():
     parser.add_argument("--output", default="sequences.csv")
     args = parser.parse_args()
 
-    input_csv = DATA / args.input
-    fasta_file = DATA / args.fasta
+    input_csv = ROOT / args.input
+    fasta_file = ROOT / args.fasta
     output_csv = OUTPUTS / args.output
 
     wt_seq = read_fasta(fasta_file)
