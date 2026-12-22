@@ -1,12 +1,12 @@
-# BioStrucTag-2
+# BioDySS
 
-BioStrucTag-2 extends [BioStrucTag](https://github.com/zhoujiahui01/BioStrucTag) beyond single structural snapshots by incorporating **conformational ensembles** derived from molecular dynamics (MD) simulations, enabling the identification of key dynamic structural features associated with enzyme enantioselectivity and substrate recognition.
+BioDySS extends [BioStrucTag](https://github.com/zhoujiahui01/BioStrucTag) beyond single structural snapshots by incorporating **conformational ensembles** derived from molecular dynamics (MD) simulations, enabling the identification of key dynamic structural features associated with enzyme enantioselectivity and substrate recognition.
 
 <div align=center>
-<img width="500" height="460" alt="image" src="https://github.com/user-attachments/assets/afccaf9a-b266-4b53-af55-56e9bacb7193" />
+<img width="500" height="460" alt="image" src="https://github.com/user-attachments/assets/06d3d7ea-850c-4399-8259-41eba4075ec5" />
 
 
-**BioStrucTag-2 is developed by QUB HuangGroup:**  https://www.huanggroup.co.uk/
+**BioDySS is developed by QUB HuangGroup:**  https://www.huanggroup.co.uk/
 
 **Find more AI tools in our enzyme design platform:** https://www.greencatalysis.co.uk/lead-zyme
 
@@ -51,7 +51,7 @@ Prepare `data/mutations.csv` with an `Items` column and one or more target label
 
 Ensemble structures can be generated from Amber molecular-dynamics trajectories. In the reference workflow, `cpptraj` exports each trajectory as a multi-model PDB file, which is placed in `data/structures/`. Each PDB stem must match the corresponding value in the `Items` column.
 
-BioStrucTag-2 is not restricted to Amber. Ensembles from other MD packages, alternative conformational-sampling methods, or structural prediction methods can be used, provided that every PDB contains the substrate required for active-site selection.
+BioDySS is not restricted to Amber. Ensembles from other MD packages, alternative conformational-sampling methods, or structural prediction methods can be used, provided that every PDB contains the substrate required for active-site selection.
 
 
 ### 2. Generating 1D Embeddings
@@ -116,7 +116,7 @@ Replace `<LABEL_COLUMN>` with the name of the target property column in `data/mu
 ## Directory Structure
 
 ```text
-BioStrucTag-2/
+BioDySS/
 ├─ data/
 │  ├─ structures/
 │  ├─ activesite/
