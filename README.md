@@ -135,5 +135,8 @@ BioDySS/
 Reference:
 
 ```text
-Lu, Z, Zhou, J, Han, T, Zhang, Z, Xu, W*, Cen, Y*, Jiang, C, Zhang, J, Guo, X, Cao, C, Huang, M* & Wu, Q*, Precisely accessing all possible stereoisomers of chiral alcohols with multiple 1stereocenters enabled by machine learning-empowered protein engineering, manuscript under review.
+Lu, Z, Zhou, J, Han, T, Ding, Y, Xia, K, Zhang, J, Xu, W*, Cen, Y*, Huang, M* & Wu, Q*, Machine learning-empowered stereodivergent protein engineering with broad substrate scope: access to all four stereoisomers of β-hydroxy nitriles bearing two stereocenters, manuscript under review.
+
+Lu, Z, Zhou, J, Han, T, Zhang, Z, Xu, W*, Cen, Y*, Jiang, C, Zhang, J, Guo, X, Cao, C, Huang, M* & Wu, Q*, Precisely accessing all possible stereoisomers of chiral alcohols with multiple 1 stereocenters enabled by machine learning-empowered protein engineering, 2026 Nature Synthesis. (https://www.nature.com/articles/s44160-026-01144-y)
+
 ```
