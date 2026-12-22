@@ -1,6 +1,6 @@
 # BioDySS
 
-BioDySS extends [BioStrucTag](https://github.com/zhoujiahui01/BioStrucTag) beyond single structural snapshots by incorporating **conformational ensembles** derived from molecular dynamics (MD) simulations, enabling the identification of key dynamic structural features associated with enzyme enantioselectivity and substrate recognition.
+BioDySS: Biocatalysis through Dynamic Structure-based Substrate Specificity.
 
 <div align=center>
 <img width="500" height="460" alt="image" src="https://github.com/user-attachments/assets/06d3d7ea-850c-4399-8259-41eba4075ec5" />
